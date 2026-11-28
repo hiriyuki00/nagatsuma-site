@@ -109,3 +109,6 @@ body {
 .illust[data-size="sm"] .illust-slot { border-radius: 24px; padding: 6px; }
 .illust[data-size="sm"] .illust-slot > span > span:first-child { display: none; }
 .illust[data-size="sm"] .illust-slot > span > span:last-child { font-size: 10px; line-height: 1.5; }
+
+/* JavaScriptが無効なときは出さない部品（地図のボタンなど） */
+html:not(.js) .js-only { display: none !important; }

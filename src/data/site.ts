@@ -144,8 +144,10 @@ export const offices = [
     address: '千葉県柏市豊町2-5-25 イオンモール柏内',
     postal: { code: '277-0854', region: '千葉県', locality: '柏市', street: '豊町2-5-25 イオンモール柏内' },
     mapQuery: '千葉県柏市豊町2-5-25 イオンモール柏',
-    // 本文中の文字をリンクにする（text と同じ文字がリンクになる）
-    links: [{ text: 'イオンモール柏公式ホームページ', href: 'https://kashiwa-aeonmall.com/' }],
+    // 本文中の文字をリンクにする（text と同じ文字がリンクになる）。
+    // 「イオンモール柏公式ホームページ」は公式URLが確認できるまで文字のまま。確認できたら次のように入れる：
+    //   [{ text: 'イオンモール柏公式ホームページ', href: '（公式URL）' }]
+    links: [] as { text: string; href: string }[],
     access: [
       {
         mode: 'train',
@@ -264,7 +266,7 @@ export const mapUi = {
   open: 'Googleマップで開く',
   title: (name: string) => `${name}の地図`,
 };
-export const mapEmbedUrl = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+export const mapEmbedUrl = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&hl=ja&output=embed`;
 export const mapOpenUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 
 // ── 別ページ（T3）。構成は設計書 v4 8章 ─────────────────

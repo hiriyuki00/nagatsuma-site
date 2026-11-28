@@ -5,12 +5,20 @@ import Hero from '../components/Hero.astro';
 import StopSection from '../components/StopSection.astro';
 import Illust from '../components/Illust.astro';
 import SeatMap from '../components/SeatMap.astro';
-import { company, stops, about, services, scenes, fleet, safetySummary, offices, contact, profile, notYet, illust, seatUi } from '../data/site';
+import { company, stops, about, services, scenes, fleet, safetySummary, offices, contact, profile, notYet, illust, seatUi, mapUi, mapEmbedUrl, mapOpenUrl } from '../data/site';
 
 const s = Object.fromEntries(stops.map((x, i) => [x.id, { id: x.id, label: x.label, title: x.title, no: i + 1 }]));
 const sides = ['left', 'right'] as const;
 const side = (id: string) => sides[(s[id].no - 1) % 2];
 const mailto = `mailto:${company.email}`;
+// 文中の決まった文字をリンクにする（site.ts の offices[].links）
+type Link = { text: string; href: string };
+const linkify = (line: string, links: Link[]): (string | Link)[] => {
+  const hit = links.find((k) => line.includes(k.text));
+  if (!hit) return [line];
+  const [a, ...rest] = line.split(hit.text);
+  return [a, hit, ...linkify(rest.join(hit.text), links)];
+};
 ---
 <Base title={`${company.name}｜茨城・千葉の貸切バスと旅行手配`}>
   <Header />
@@ -173,12 +181,26 @@ const mailto = `mailto:${company.email}`;
                       {a.label}
                     </p>
                     <ul class="mt-1 space-y-1 text-sm leading-[1.9] text-ink-soft">
-                      {a.lines.map((l) => <li>{l}</li>)}
+                      {a.lines.map((l) => <li>{linkify(l, o.links).map((p) => typeof p === 'string' ? p : <a href={p.href} target="_blank" rel="noopener" class="text-ink underline decoration-pink/60 underline-offset-4 hover:text-wine">{p.text}</a>)}</li>)}
                     </ul>
                   </div>
                 ))}
               </div>
-              <button type="button" class="mt-6 grid aspect-[16/9] w-full place-items-center rounded-2xl bg-blush text-xs text-ink">地図を表示（クリックで読み込み・実装タスク T2）</button>
+              <!-- 地図：押したときだけGoogleマップを読み込む。JavaScriptが無効なら「Googleマップで開く」だけを出す -->
+              <div class="mt-6" data-map data-src={mapEmbedUrl(o.mapQuery)} data-title={mapUi.title(o.name)}>
+                <div data-map-frame class="js-only relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-blush">
+                  <button type="button" data-map-load class="absolute inset-0 grid w-full place-items-center text-ink transition-colors hover:bg-ink/5">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium shadow-sm ring-1 ring-ink/10">
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                      {mapUi.show}
+                    </span>
+                  </button>
+                </div>
+                <p class="js-only mt-2 text-xs text-ink-soft">{mapUi.notice}</p>
+                <a href={mapOpenUrl(o.mapQuery)} target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1.5 text-sm text-ink-soft underline decoration-pink/60 underline-offset-[6px] hover:text-wine">
+                  {mapUi.open}<span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </li>
           ))}
         </ul>
@@ -236,5 +258,6 @@ const mailto = `mailto:${company.email}`;
 
   <script>
     import '../scripts/route.ts';
+    import '../scripts/map.ts';
   </script>
 </Base>
