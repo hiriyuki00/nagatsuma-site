@@ -121,6 +121,10 @@ export const offices = [
     name: '本社',
     zip: '〒306-0624',
     address: '茨城県坂東市矢作105-7',
+    // 構造化データ（JSON-LD）用に住所を分けたもの
+    postal: { code: '306-0624', region: '茨城県', locality: '坂東市', street: '矢作105-7' },
+    mapQuery: '茨城県坂東市矢作105-7',
+    links: [] as { text: string; href: string }[],
     access: [
       {
         mode: 'car',
@@ -138,6 +142,10 @@ export const offices = [
     name: '千葉営業所',
     zip: '〒277-0854',
     address: '千葉県柏市豊町2-5-25 イオンモール柏内',
+    postal: { code: '277-0854', region: '千葉県', locality: '柏市', street: '豊町2-5-25 イオンモール柏内' },
+    mapQuery: '千葉県柏市豊町2-5-25 イオンモール柏',
+    // 本文中の文字をリンクにする（text と同じ文字がリンクになる）
+    links: [{ text: 'イオンモール柏公式ホームページ', href: 'https://kashiwa-aeonmall.com/' }],
     access: [
       {
         mode: 'train',
@@ -199,3 +207,122 @@ export const illust = {
     { src: '/illust/service-4.png', alt: 'バスを運転する運転手のイラスト', need: '運転手' },
   ],
 } satisfies Record<string, IllustSlot | IllustSlot[]>;
+
+// ── 座席表（保有車両 T1）────────────────────────────
+// 1つの配置 = それを使う車両 + 前（運転席側）から後ろへの行。行は1文字＝1マスの文字列で書く。
+//   S 正席 / A 補助席 / _ 通路 / D 運転席 / E 乗降口 / T トイレ / . 空き
+// 席数は Excel「02保有車両」に合わせている。並びは座席配置の資料が届くまでの仮（設計書 v4 10章）。
+export type SeatKind = 'S' | 'A' | '_' | 'D' | 'E' | 'T' | '.';
+export type SeatLayout = { id: string; fleetId: string; label: string; vehicles: string; rows: string[] };
+export const seatLayouts: SeatLayout[] = [
+  {
+    id: 'large-a',
+    fleetId: 'large',
+    label: '大型バス',
+    vehicles: '大型バス 全3台',
+    rows: ['E._.D', ...Array(8).fill('SSASS'), 'SS_SS', 'SS_SS', 'SSSSS'],
+  },
+  {
+    id: 'medium-a',
+    fleetId: 'medium',
+    label: '中型バス',
+    vehicles: '中型バス 1台',
+    rows: ['E._.D', ...Array(6).fill('SS_SS'), '.SSS.'],
+  },
+  {
+    id: 'small-a',
+    fleetId: 'small',
+    label: 'マイクロバス',
+    vehicles: '小型（マイクロバス）全4台',
+    rows: ['E._D', ...Array(6).fill('SSAS'), 'SSA.'],
+  },
+];
+
+export const seatUi = {
+  title: (name: string) => `${name}の座席表`,
+  kinds: { S: '正席', A: '補助席', D: '運転席', E: '乗降口', T: 'トイレ' } as Record<string, string>,
+  front: '前',
+  total: '合計',
+  unit: '席',
+  vehiclesLabel: '対象車両',
+  note: '座席の並びは仮のものです。実際の配置は車両により異なる場合があります。',
+  back: '保有車両に戻る',
+};
+
+// 配置ごとの席数（正席・補助席）
+export const countSeats = (l: SeatLayout) => {
+  const all = l.rows.join('');
+  const regular = [...all].filter((c) => c === 'S').length;
+  const aux = [...all].filter((c) => c === 'A').length;
+  return { regular, aux, total: regular + aux };
+};
+
+// ── 地図（アクセス T2）────────────────────────────
+export const mapUi = {
+  show: '地図を表示',
+  notice: '地図を表示すると、Googleに情報が送信されます',
+  open: 'Googleマップで開く',
+  title: (name: string) => `${name}の地図`,
+};
+export const mapEmbedUrl = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+export const mapOpenUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+// ── 別ページ（T3）。構成は設計書 v4 8章 ─────────────────
+export const preparing = '準備中';
+
+// 安全への取り組み・公表事項（/safety/）で公開するPDF。置き場所は public/safety/pdf/、最新版は固定名にする。
+// 用意できたら published を true にし、sizeKB（容量）と updated（更新日）を入れる。
+export type SafetyDoc = { id: string; group: 'safety' | 'bus' | 'travel'; name: string; file: string; sizeKB: number | null; updated: string | null; published: boolean };
+export const safetyDocs: SafetyDoc[] = [
+  { id: 'anzen', group: 'safety', name: '輸送の安全にかかわる情報（貸切）', file: '/safety/pdf/anzen-kashikiri-latest.pdf', sizeKB: null, updated: null, published: false },
+  { id: 'yakkan', group: 'bus', name: '一般貸切旅客自動車運送事業 運送約款', file: '/safety/pdf/yakkan-kashikiri-latest.pdf', sizeKB: null, updated: null, published: false },
+  { id: 'unchin', group: 'bus', name: '運賃料金表', file: '/safety/pdf/unchin-kashikiri-latest.pdf', sizeKB: null, updated: null, published: false },
+  { id: 'travel-fee', group: 'travel', name: '旅行業務取扱料金表', file: '/safety/pdf/ryokogyo-ryokin-latest.pdf', sizeKB: null, updated: null, published: false },
+  { id: 'travel-yakkan', group: 'travel', name: '旅行業約款', file: '/safety/pdf/ryokogyo-yakkan-latest.pdf', sizeKB: null, updated: null, published: false },
+];
+
+export const safetyPage = {
+  title: '安全への取り組み・公表事項',
+  updated: null as string | null, // 最終更新日（例 '2026年12月1日'）。年1回、決算後100日以内に更新する
+  updatedLabel: '最終更新日',
+  tocLabel: '目次',
+  sections: [
+    { id: 'message', en: 'MESSAGE', title: '代表者メッセージと輸送の安全に関する基本方針' },
+    { id: 'info', en: 'SAFETY INFORMATION', title: '輸送の安全にかかわる情報（貸切）' },
+    { id: 'efforts', en: 'OUR EFFORTS', title: '安全への具体的な取り組み' },
+    { id: 'tariff', en: 'TERMS & FARES', title: '運送約款・運賃料金表' },
+    { id: 'travel', en: 'TRAVEL AGENCY', title: '旅行業の登録事項' },
+    { id: 'inquiry', en: 'CONTACT', title: '安全に関するお問い合わせ' },
+  ],
+  pdfLabel: 'PDF',
+};
+
+export const travelTable: [string, string][] = [
+  ['登録番号', company.travel.number],
+  ['登録種別', company.travel.type],
+  ['有効期間', company.travel.term],
+  ['旅行業務取扱管理者', company.travel.manager],
+];
+
+export const privacyPage = {
+  title: 'プライバシーポリシー',
+  updated: null as string | null,
+  // 見出しは設計書 v4 8章の項目。本文は制作担当が作る
+  sections: [
+    '事業者の名称・住所・代表者',
+    '個人情報の利用目的',
+    '第三者への提供',
+    'お電話・メールでいただく情報の扱い',
+    '地図の表示について',
+    '安全管理措置',
+    '開示等の手続き',
+    '苦情・お問い合わせの申出先',
+  ],
+};
+
+export const notFoundPage = {
+  title: 'ページが見つかりません',
+  text: 'お探しのページは、移動または削除された可能性があります。',
+  back: 'トップへ戻る',
+  contactLead: 'お困りの際は、お電話またはメールでお問い合わせください。',
+};

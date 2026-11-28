@@ -4,7 +4,8 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import StopSection from '../components/StopSection.astro';
 import Illust from '../components/Illust.astro';
-import { company, stops, about, services, scenes, fleet, safetySummary, offices, contact, profile, notYet, illust } from '../data/site';
+import SeatMap from '../components/SeatMap.astro';
+import { company, stops, about, services, scenes, fleet, safetySummary, offices, contact, profile, notYet, illust, seatUi } from '../data/site';
 
 const s = Object.fromEntries(stops.map((x, i) => [x.id, { id: x.id, label: x.label, title: x.title, no: i + 1 }]));
 const sides = ['left', 'right'] as const;
@@ -120,7 +121,11 @@ const mailto = `mailto:${company.email}`;
             </li>
           ))}
         </ul>
-        <p class="reveal-up mt-6 text-sm text-ink-soft">座席表はこの下に追加します（実装タスク T1）。</p>
+        <!-- 座席表（区分ごと。カードの「座席表を見る」からここへ移動する） -->
+        <div class="mt-10 grid gap-5 md:mt-14 md:grid-cols-3 md:items-start">
+          {fleet.map((f, i) => <SeatMap fleet={f} class={`reveal-up ${['bubble-bl', 'bubble-tl', 'bubble-br'][i]}`} />)}
+        </div>
+        <p class="reveal-up mt-5 text-xs text-ink-soft">{seatUi.note}</p>
       </StopSection>
 
       <!-- 安全を知る（要約。詳しくは /safety/） -->

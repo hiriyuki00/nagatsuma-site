@@ -1,0 +1,139 @@
+---
+// 保有車両の座席表（T1）。site.ts の seatLayouts から、縦向き（前が上）の車体をSVGで描く。
+// 同じ区分に配置が2つ以上あるときだけ、タブで切り替える。
+import { seatLayouts, seatUi, countSeats, type SeatLayout } from '../data/site';
+
+interface Props {
+  fleet: { id: string; name: string; seats: number; regular: number; aux: number };
+  class?: string;
+}
+const { fleet: f, class: cls = '' } = Astro.props;
+const layouts = seatLayouts.filter((l) => l.fleetId === f.id);
+
+// 席数が fleet（Excel）と合わないときは、ビルド時に警告する（ビルドは止めない）
+for (const l of layouts) {
+  const c = countSeats(l);
+  if (c.regular !== f.regular || c.aux !== f.aux || c.total !== f.seats) {
+    console.warn(`[座席表] ${l.id}：正席${c.regular}・補助席${c.aux}・合計${c.total} が、fleet「${f.name}」の正席${f.regular}・補助席${f.aux}・乗車人数${f.seats} と合いません`);
+  }
+}
+
+// 図の寸法
+const CELL = 34;
+const GAP = 6;
+const PAD = 16;
+const TOP = 34; // 「前」の表示と車体の丸み
+
+function geometry(l: SeatLayout) {
+  const cols = Math.max(...l.rows.map((r) => r.length));
+  const W = PAD * 2 + cols * CELL + (cols - 1) * GAP;
+  const H = TOP + l.rows.length * (CELL + GAP) - GAP + PAD;
+  const cells = l.rows.flatMap((row, r) =>
+    [...row].map((k, c) => ({ k, x: PAD + c * (CELL + GAP), y: TOP + r * (CELL + GAP) })),
+  );
+  return { W, H, cells };
+}
+
+const legend = (['S', 'A'] as const).map((k) => ({ k, label: seatUi.kinds[k] }));
+const tabbed = layouts.length > 1;
+const ariaLabel = (l: SeatLayout) => {
+  const c = countSeats(l);
+  return `${seatUi.title(l.label)}：${seatUi.kinds.S}${c.regular}${seatUi.unit}${c.aux ? `、${seatUi.kinds.A}${c.aux}${seatUi.unit}` : ''}、${seatUi.total}${c.total}${seatUi.unit}`;
+};
+---
+<div id={`seats-${f.id}`} class={`seat-area bg-white p-6 md:p-7 ${cls}`} data-seat-tabs={tabbed ? '' : undefined}>
+  <p class="text-lg font-bold">{seatUi.title(f.name)}</p>
+
+  {tabbed && (
+    <div role="tablist" aria-label={seatUi.title(f.name)} class="mt-4 flex flex-wrap gap-2">
+      {layouts.map((l, i) => (
+        <button type="button" role="tab" id={`tab-${l.id}`} aria-controls={`panel-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+                class="rounded-full border-[1.5px] border-ink px-4 py-1 text-sm text-ink transition-colors aria-selected:bg-ink aria-selected:text-white">
+          {l.vehicles}
+        </button>
+      ))}
+    </div>
+  )}
+
+  {layouts.map((l, i) => {
+    const { W, H, cells } = geometry(l);
+    const c = countSeats(l);
+    return (
+      <div id={`panel-${l.id}`} role={tabbed ? 'tabpanel' : undefined} aria-labelledby={tabbed ? `tab-${l.id}` : undefined} hidden={tabbed && i > 0} class="mt-5">
+        <p class="text-xs text-ink-soft">{seatUi.vehiclesLabel}：{l.vehicles}</p>
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={ariaLabel(l)} class="mx-auto mt-3 block h-auto max-w-full">
+          <!-- 車体 -->
+          <rect x="2" y="12" width={W - 4} height={H - 14} rx="26" fill="#f5f7fa" stroke="#1f3550" stroke-opacity="0.25" stroke-width="2" />
+          <text x={W / 2} y="9" text-anchor="middle" font-size="10" fill="#4d6073">▲ {seatUi.front}</text>
+          {cells.map(({ k, x, y }) => {
+            if (k === 'S' || k === 'A') {
+              const aux = k === 'A';
+              const w = aux ? CELL * 0.66 : CELL;
+              const sx = aux ? x + (CELL - w) / 2 : x;
+              const fill = aux ? '#eb6e9a' : '#994b5f';
+              return (
+                <g>
+                  <rect x={sx} y={y} width={w} height={CELL} rx="7" fill={fill} />
+                  <rect x={sx + 3} y={y + CELL - 9} width={w - 6} height="6" rx="3" fill="#fff" fill-opacity="0.35" />
+                </g>
+              );
+            }
+            if (k === 'D' || k === 'E' || k === 'T') {
+              const label = seatUi.kinds[k];
+              return (
+                <g>
+                  <rect x={x} y={y} width={CELL} height={CELL} rx="7" fill="#e6edf4" stroke="#1f3550" stroke-opacity="0.3" stroke-dasharray={k === 'E' ? '3 3' : undefined} />
+                  <text x={x + CELL / 2} y={y + CELL / 2 + 3.5} text-anchor="middle" font-size="9" fill="#1f3550">{label}</text>
+                </g>
+              );
+            }
+            return null;
+          })}
+        </svg>
+        <dl class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+          {legend.filter(({ k }) => (k === 'S' ? c.regular : c.aux) > 0).map(({ k, label }) => (
+            <div class="flex items-center gap-2">
+              <dt class="flex items-center gap-1.5"><span aria-hidden="true" class={`inline-block h-3.5 rounded-[4px] ${k === 'S' ? 'w-3.5 bg-wine' : 'w-2.5 bg-pink'}`}></span>{label}</dt>
+              <dd class="font-[family-name:var(--font-en)] text-wine">{k === 'S' ? c.regular : c.aux}<span class="ml-0.5 font-[family-name:var(--font-sans)] text-xs text-ink-soft">{seatUi.unit}</span></dd>
+            </div>
+          ))}
+          <div class="flex items-center gap-2">
+            <dt class="font-bold">{seatUi.total}</dt>
+            <dd class="font-[family-name:var(--font-en)] text-lg text-wine">{c.total}<span class="ml-0.5 font-[family-name:var(--font-sans)] text-xs text-ink-soft">{seatUi.unit}</span></dd>
+          </div>
+        </dl>
+      </div>
+    );
+  })}
+
+  <a href="#fleet" class="mt-5 inline-flex items-center gap-1.5 text-sm text-ink-soft underline decoration-pink/60 underline-offset-[6px] hover:text-wine">
+    <span aria-hidden="true">↑</span>{seatUi.back}
+  </a>
+</div>
+
+<script>
+  // 配置のタブ：クリックと左右・Home・End キーで切り替える
+  document.querySelectorAll<HTMLElement>('[data-seat-tabs]').forEach((area) => {
+    const tabs = [...area.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (i: number, focus = true) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        select(next);
+      });
+    });
+  });
+</script>
