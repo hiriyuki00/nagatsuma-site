@@ -1,0 +1,88 @@
+---
+// 安全への取り組み・公表事項（設計書 v4 8章の表 0〜6 の順）。道の線と演出は入れない
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageSection from '../../components/PageSection.astro';
+import PdfList from '../../components/PdfList.astro';
+import { company, safetyPage, safetySummary, travelTable, preparing, notYet } from '../../data/site';
+const sec = Object.fromEntries(safetyPage.sections.map((s) => [s.id, s]));
+---
+<Base title={`${safetyPage.title}｜${company.name}`}>
+  <Header />
+  <main class="px-5 pb-20 pt-32 md:px-10 md:pt-40">
+    <div class="mx-auto max-w-4xl">
+      <!-- 0 タイトル・最終更新日・目次 -->
+      <p class="en-label">SAFETY</p>
+      <h1 class="mt-2 text-[clamp(1.6rem,7vw,2rem)] font-bold leading-tight tracking-[0.06em] md:text-[2.75rem]">{safetyPage.title}</h1>
+      <p class="mt-4 text-sm text-ink-soft">{safetyPage.updatedLabel}：{safetyPage.updated ?? notYet}</p>
+
+      <nav aria-labelledby="toc-title" class="bubble-bl mt-8 bg-white p-6 md:p-8">
+        <p id="toc-title" class="text-sm font-bold">{safetyPage.tocLabel}</p>
+        <ol class="mt-3 grid gap-2 md:grid-cols-2 md:gap-x-8">
+          {safetyPage.sections.map((s, i) => (
+            <li>
+              <a href={`#${s.id}`} class="flex items-baseline gap-3 text-[15px] text-ink hover:text-wine">
+                <span class="font-[family-name:var(--font-en)] text-sm text-pink">{String(i + 1).padStart(2, '0')}</span>
+                <span class="underline decoration-pink/40 underline-offset-4">{s.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <!-- 1 代表者メッセージと基本方針 -->
+      <PageSection {...sec.message}>
+        <div class="bubble-br bg-white p-6 text-ink-soft md:p-8">
+          <p class="text-sm">{company.representative}</p>
+          <p class="mt-3">{preparing}</p>
+        </div>
+      </PageSection>
+
+      <!-- 2 輸送の安全にかかわる情報（貸切） -->
+      <PageSection {...sec.info}>
+        <div class="bubble-tl mb-5 bg-white p-6 text-ink-soft md:p-8">{preparing}</div>
+        <PdfList group="safety" />
+      </PageSection>
+
+      <!-- 3 具体的な取り組み -->
+      <PageSection {...sec.efforts}>
+        <ul class="grid gap-4 md:grid-cols-3">
+          {safetySummary.items.map((v, i) => (
+            <li class={`bg-white p-6 ${['bubble-tl', 'bubble-bl', 'bubble-br'][i % 3]}`}>
+              <p class="font-bold">{v.title}</p>
+              <p class="mt-2 text-sm leading-[1.9] text-ink-soft">{v.text}</p>
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <!-- 4 運送約款・運賃料金表 -->
+      <PageSection {...sec.tariff}>
+        <PdfList group="bus" />
+      </PageSection>
+
+      <!-- 5 旅行業の登録事項 -->
+      <PageSection {...sec.travel}>
+        <dl class="bubble-bl mb-5 divide-y divide-blush bg-white px-6 py-2 md:px-8">
+          {travelTable.map(([k, v]) => (
+            <div class="grid gap-1 py-4 md:grid-cols-[12rem_1fr] md:gap-6">
+              <dt class="text-sm font-bold">{k}</dt>
+              <dd class="text-[15px]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <PdfList group="travel" />
+      </PageSection>
+
+      <!-- 6 安全に関するお問い合わせ -->
+      <PageSection {...sec.inquiry}>
+        <div class="rounded-[40px] bg-ink px-6 py-8 text-white md:rounded-[48px] md:px-10">
+          <a href={`tel:${company.tel}`} class="inline-block whitespace-nowrap font-[family-name:var(--font-en)] text-[1.7rem] tracking-wider md:text-4xl">{company.tel}</a>
+          <p class="mt-2 text-sm text-white/85">{company.name}（{company.hours}）</p>
+        </div>
+      </PageSection>
+    </div>
+  </main>
+  <Footer />
+</Base>

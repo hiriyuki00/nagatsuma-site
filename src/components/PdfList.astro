@@ -1,0 +1,28 @@
+---
+// 公開するPDFの一覧（site.ts の safetyDocs から）。未公開のものは「準備中」と出し、リンクにしない
+import { safetyDocs, preparing, safetyPage, type SafetyDoc } from '../data/site';
+interface Props { group: SafetyDoc['group'] }
+const docs = safetyDocs.filter((d) => d.group === Astro.props.group);
+const meta = (d: SafetyDoc) => [safetyPage.pdfLabel, d.sizeKB ? `約${d.sizeKB}KB` : null].filter(Boolean).join('／');
+---
+<ul class="divide-y divide-blush rounded-[28px] bg-white px-6 py-1 md:px-8">
+  {docs.map((d) => (
+    <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4">
+      {d.published ? (
+        <a href={d.file} class="group inline-flex items-start gap-2 font-medium text-ink hover:text-wine">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 shrink-0 text-pink"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          <span class="underline decoration-pink/60 underline-offset-4">{d.name}</span>
+          <span class="whitespace-nowrap text-sm text-ink-soft">（{meta(d)}）</span>
+        </a>
+      ) : (
+        <span class="inline-flex items-start gap-2 text-ink-soft">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 shrink-0 opacity-50"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          {d.name}
+        </span>
+      )}
+      {d.published
+        ? d.updated && <span class="text-xs text-ink-soft">{d.updated}</span>
+        : <span class="rounded-full bg-blush px-3 py-0.5 text-xs text-ink-soft">{preparing}</span>}
+    </li>
+  ))}
+</ul>

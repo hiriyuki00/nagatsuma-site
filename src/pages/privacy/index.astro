@@ -1,0 +1,24 @@
+---
+// プライバシーポリシー（設計書 v4 8章の項目を見出しにする。本文は制作担当が作るまで「準備中」）
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageSection from '../../components/PageSection.astro';
+import { company, privacyPage, safetyPage, preparing, notYet } from '../../data/site';
+---
+<Base title={`${privacyPage.title}｜${company.name}`}>
+  <Header />
+  <main class="px-5 pb-20 pt-32 md:px-10 md:pt-40">
+    <div class="mx-auto max-w-4xl">
+      <p class="en-label">PRIVACY POLICY</p>
+      <h1 class="mt-2 text-[clamp(1.6rem,7vw,2rem)] font-bold leading-tight tracking-[0.06em] md:text-[2.75rem]">{privacyPage.title}</h1>
+      <p class="mt-4 text-sm text-ink-soft">{safetyPage.updatedLabel}：{privacyPage.updated ?? notYet}</p>
+      {privacyPage.sections.map((title, i) => (
+        <PageSection id={`p${i + 1}`} en={String(i + 1).padStart(2, '0')} title={title}>
+          <div class={`bg-white p-6 text-ink-soft md:p-8 ${i % 2 ? 'bubble-br' : 'bubble-bl'}`}>{preparing}</div>
+        </PageSection>
+      ))}
+    </div>
+  </main>
+  <Footer />
+</Base>

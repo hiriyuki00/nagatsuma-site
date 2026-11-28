@@ -1,0 +1,12 @@
+---
+// 別ページのセクション：英語ラベル付きの見出し（道の線と演出は入れない）
+interface Props { id: string; title: string; en?: string; level?: 2 | 3 }
+const { id, title, en } = Astro.props;
+---
+<section id={id} class="scroll-mt-28 py-10 md:py-14">
+  {en && <p class="en-label">{en}</p>}
+  <h2 class="mt-1 text-[1.35rem] font-bold leading-snug tracking-[0.05em] text-ink md:text-[1.9rem]">{title}</h2>
+  <div class="mt-6">
+    <slot />
+  </div>
+</section>
