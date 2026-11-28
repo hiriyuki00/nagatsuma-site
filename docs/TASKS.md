@@ -11,7 +11,7 @@
 - 文言は会社の「HP掲載内容」Excelが正。勝手に言い換えたり、Excelにない宣伝文を足したりしない。Excelにない3つの停留所（about / scenes / safetySummary）の文言は確認待ちの案なので、指示なく書き換えない。未確定の値は `null` にし、画面では「確認中」と表示する。
 - 色・フォント・角丸は `src/styles/global.css` の `@theme` のトークン（wine, pink, ink, ink-soft, paper, blush）とクラス（bubble-bl / bubble-br / bubble-tl, pill-btn, en-label）を使う。新しい色を足さない。
 - 新しい動きは `prefers-reduced-motion: reduce` で止める。トップ以外のページには、道の線と演出を入れない。
-- 外部への通信を増やさない（T2の地図を押したときだけ例外）。フォントは @fontsource で自社配信する（`site-fonts.css` の切り替えはそのまま使う）。
+- 外部への通信を増やさない（T2の地図を押したときだけ例外）。フォントは @fontsource で自社配信する（`src/styles/fonts-local.css` を `src/layouts/Base.astro` が別ファイルとして描画を止めずに読み込む。ページに埋め込まない。確認用プレビュー `PREVIEW=1` のときだけ Google Fonts を読む）。
 - 道の線（`src/scripts/route.ts`）は停留所の見出し位置から自動で引き直される。レイアウトを変えたら、線が見出しの横を通り、本文に重ならないことを確認する。
 - 設計書と食い違う判断が必要になったら、実装を止めて確認する。
 

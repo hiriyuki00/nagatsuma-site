@@ -26,6 +26,7 @@
 - `src/components/Illust.astro`：イラストの枠（ファイルが無ければ点線の枠を出す）。絵は控えめに揺れ、「動きを止める」ボタンで止まる
 - `src/scripts/route.ts`：道の線、停留所の点、見出しの表示、パララックス、カウントアップ（GSAP＋ScrollTrigger、表示判定は IntersectionObserver）
 - `src/styles/global.css`：デザイントークン（Tailwind CSS 4 の @theme）と共通クラス
+- `src/styles/fonts-local.css`：フォント（@fontsource、自社配信）。`@font-face` が数百個あるため、ページには埋め込まず `src/layouts/Base.astro` が別ファイルとして描画を止めずに読み込む（`?url` で読み込み、`media="print"` → 読み込み後 `all`）。`PREVIEW=1` のときは代わりに Google Fonts を読む
 
 ## 守ること
 - Excelにない宣伝文を足さない。新しい色を足さない。動きは prefers-reduced-motion で止める
