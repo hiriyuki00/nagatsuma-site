@@ -210,10 +210,7 @@ function initHero() {
     window.addEventListener('scroll', toggle, { passive: true });
   }
 
-  if (reduce) return;
-  // キャッチコピーが下からせり上がり、ボタンとバッジがふわっと出る
-  gsap.to('.hero-line > span', { y: 0, yPercent: 0, duration: 1.4, ease: 'power2.out', stagger: 0.18, delay: 0.2 });
-  gsap.to('.hero-in', { opacity: 1, y: 0, duration: 1.1, ease: 'power1.out', stagger: 0.12, delay: 0.9 });
+  // キャッチコピーのせり上がりと、ボタン・事実の一覧の表示は global.css（hero-rise / hero-fade）で動かす
 }
 
 function initReveals() {

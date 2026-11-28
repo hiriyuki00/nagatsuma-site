@@ -262,7 +262,8 @@ const linkify = (line: string, links: Link[]): (string | Link)[] => {
   <Footer />
 
   <script>
-    import '../scripts/route.ts';
-    import '../scripts/map.ts';
+    // 入口は小さく保ち、動きと地図の本体（GSAPを含む）は後から読み込む（初回表示を止めない）
+    import('../scripts/route.ts');
+    import('../scripts/map.ts');
   </script>
 </Base>
