@@ -1,0 +1,6 @@
+/* 本番：フォントを自社サイトから配信（外部へ通信しない） */
+@import '@fontsource/zen-kaku-gothic-new/400.css';
+@import '@fontsource/zen-kaku-gothic-new/500.css';
+@import '@fontsource/zen-kaku-gothic-new/700.css';
+@import '@fontsource/outfit/400.css';
+@import '@fontsource/outfit/500.css';

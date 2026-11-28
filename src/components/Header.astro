@@ -1,0 +1,58 @@
+---
+import { company, stops } from '../data/site';
+const tel = company.tel;
+---
+<header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 rounded-full bg-white/95 py-2 pl-5 pr-2 shadow-[0_6px_24px_-12px_rgba(90,36,51,0.35)] backdrop-blur">
+    <a href="#top" class="mr-auto leading-tight">
+      <!-- ロゴ画像ができたら差し替える（設計書 v4 10章 No.8） -->
+      <span class="block text-[16px] font-bold tracking-[0.08em] text-wine">{company.nameShort}</span>
+      <span class="block font-[family-name:var(--font-en)] text-[9px] tracking-[0.22em] text-ink-soft">{company.logoEn}</span>
+    </a>
+
+    <!-- 停留所の一覧（PC） -->
+    <nav aria-label="ページ内の停留所" class="hidden xl:block">
+      <ol class="flex items-center gap-0.5 text-[13px]">
+        {stops.slice(0, -1).map((s) => (
+          <li>
+            <a href={`#${s.id}`} data-nav={s.id}
+               class="nav-stop flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-ink-soft transition-colors hover:text-wine">
+              <span class="nav-dot inline-block size-2 rounded-full border-[1.5px] border-pink transition-colors"></span>
+              {s.nav}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <a href={`tel:${tel}`} class="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-wine md:flex">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      電話で相談
+    </a>
+
+    <!-- メニュー（スマホ・タブレット） -->
+    <details class="group relative xl:hidden">
+      <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-full bg-ink text-white [&::-webkit-details-marker]:hidden" aria-label="メニュー">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" class="group-open:hidden"/><path d="M6 6l12 12M18 6 6 18" class="hidden group-open:block"/></svg>
+      </summary>
+      <nav aria-label="ページ内の停留所" class="absolute right-0 top-14 w-64 rounded-[28px] bg-white p-4 shadow-xl">
+        <ol class="relative ml-2 border-l-2 border-dashed border-pink/60 pl-4">
+          {stops.map((s) => (
+            <li class="relative py-1.5">
+              <span class="absolute -left-[23px] top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-pink bg-white"></span>
+              <a href={`#${s.id}`} data-nav={s.id} class="nav-stop block text-[15px] text-ink">
+                <span class="en-label mr-2 !text-[10px]">{s.label}</span>{s.nav}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<!-- スマホ：画面下に固定の電話ボタン -->
+<a href={`tel:${tel}`} data-call-fab class="call-fab fixed inset-x-4 bottom-4 z-50 flex items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-[15px] font-medium text-white shadow-lg md:hidden">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+  電話で相談する
+</a>

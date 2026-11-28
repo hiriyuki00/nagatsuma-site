@@ -1,0 +1,22 @@
+---
+// 素材イラストの枠。src があれば画像、無ければ置き場所の枠を出す。
+import fs from 'node:fs';
+import type { IllustSlot } from '../data/site';
+interface Props { slot: IllustSlot; class?: string; motion?: boolean; size?: 'lg' | 'md' | 'sm' }
+const { slot, class: cls = '', motion = true, size = 'md' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// ファイルがまだ無ければ枠を出す（npm run illust で取得）
+const has = fs.existsSync(`${process.cwd()}/public${slot.src}`);
+---
+<figure class={`illust ${motion ? 'illust-motion' : ''} ${cls}`} data-size={size}>
+  {has ? (
+    <img src={`${base}${slot.src}`} alt={slot.alt} loading="lazy" decoding="async" class="h-full w-full object-contain" />
+  ) : (
+    <div role="img" aria-label={slot.alt} class="illust-slot grid h-full w-full place-items-center rounded-[32px] border-2 border-dashed border-ink/20 bg-white/60 p-4 text-center">
+      <span>
+        <span class="block font-[family-name:var(--font-en)] text-[11px] tracking-[0.2em] text-ink/40">ILLUSTRATION</span>
+        <span class="mt-1 block text-xs text-ink/55">{slot.need}</span>
+      </span>
+    </div>
+  )}
+</figure>

@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+/* デザインの軸（デザイン検討ログ 1）をトークン化 */
+@theme {
+  --color-wine: #994b5f;
+  --color-pink: #eb6e9a;
+  --color-ink: #1f3550; /* 紺：文字とボタン */
+  --color-ink-soft: #4d6073;
+  --color-paper: #f5f7fa;
+  --color-blush: #e6edf4;
+  --font-sans: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --font-en: 'Outfit', system-ui, sans-serif;
+  --radius-bubble: 48px;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 吹き出し・行き先表示のような角丸（1か所だけ小さく） */
+.bubble { border-radius: var(--radius-bubble); }
+.bubble-bl { border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) 14px; }
+.bubble-br { border-radius: var(--radius-bubble) var(--radius-bubble) 14px var(--radius-bubble); }
+.bubble-tl { border-radius: 14px var(--radius-bubble) var(--radius-bubble) var(--radius-bubble); }
+
+/* 英語ラベル */
+.en-label {
+  font-family: var(--font-en);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  color: var(--color-pink);
+}
+
+/* 丸い枠＋矢印のボタン */
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  border: 1.5px solid var(--color-ink); color: var(--color-ink);
+  border-radius: 999px; padding: 0.55rem 0.6rem 0.55rem 1.4rem;
+  font-weight: 500; transition: background-color .3s, color .3s;
+}
+.pill-btn .arrow {
+  display: inline-grid; place-items: center; width: 2rem; height: 1.4rem;
+  border-radius: 999px; background: var(--color-ink); color: #fff;
+  transition: transform .3s;
+}
+.pill-btn:hover { background: var(--color-ink); color: #fff; }
+.pill-btn:hover .arrow { background: #fff; color: var(--color-ink); transform: translateX(4px); }
+
+/* 濃い背景の上で使う白いボタン */
+.pill-btn--light { border-color: #fff; color: #fff; }
+.pill-btn--light .arrow { background: #fff; color: var(--color-wine); }
+.pill-btn--light:hover { background: #fff; color: var(--color-wine); }
+.pill-btn--light:hover .arrow { background: var(--color-wine); color: #fff; }
+
+/* トップ：写真が届くまでの背景（明るい昼の色調） */
+.hero-fallback {
+  background:
+    radial-gradient(55% 60% at 82% 35%, rgba(255,255,255,0.8), transparent 70%),
+    linear-gradient(160deg, #eef2f6 0%, #d9e3ec 55%, #c3d2e0 100%);
+}
+
+/* トップの登場（JSが動く環境でだけ隠しておく） */
+.js-motion .hero-line > span { transform: translateY(110%); }
+.js-motion .hero-line { overflow: hidden; }
+.js-motion .hero-in { opacity: 0; transform: translateY(16px); }
+
+/* スマホの電話ボタン：トップの写真が見えている間は隠し、道と写真を見せる */
+.call-fab { transition: transform .4s ease, opacity .4s ease; }
+.js .call-fab:not(.is-shown) { transform: translateY(160%); opacity: 0; pointer-events: none; }
+
+/* スクロールの合図 */
+@keyframes scroll-cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.scroll-cue { animation: scroll-cue 2.4s ease-in-out infinite; }
+
+/* 見出しの切り抜き表示（JSが無効・動きを減らす設定でも表示されるよう、初期状態はJS側で付与） */
+.js-motion .reveal-clip { clip-path: inset(0 100% 0 0); }
+.js-motion .reveal-up { opacity: 0; transform: translateY(24px); }
+
+/* 停留所の点 */
+.stop-dot { transition: r .4s, fill .4s; }
+.stop-dot.is-active { fill: var(--color-wine); }
+
+/* ふわふわ浮く装飾 */
+@keyframes floating-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.float-y { animation: floating-y 6s ease-in-out infinite; }
+.float-y-slow { animation: floating-y 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .float-y, .float-y-slow, .scroll-cue { animation: none; }
+}
+
+/* 素材イラスト：控えめにふわっと上下する。止めるボタンと「動きを減らす」設定で止まる */
+@keyframes illust-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.illust { aspect-ratio: 1 / 1; }
+.illust-motion > * { animation: illust-bob 5.5s ease-in-out infinite; }
+.illust[data-size="sm"].illust-motion > * { animation-duration: 6.5s; }
+.motion-paused .illust-motion > *, .motion-paused .scroll-cue { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .illust-motion > * { animation: none; }
+  [data-motion-toggle] { display: none; }
+}
+.illust[data-size="sm"] .illust-slot { border-radius: 24px; padding: 6px; }
+.illust[data-size="sm"] .illust-slot > span > span:first-child { display: none; }
+.illust[data-size="sm"] .illust-slot > span > span:last-child { font-size: 10px; line-height: 1.5; }

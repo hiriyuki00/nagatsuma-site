@@ -1,0 +1,95 @@
+---
+// トップのファーストビュー：画面いっぱいの写真＋大きなキャッチコピー＋下端の道（波形）
+// 写真が届いたら site.ts の company.heroImage に置き場所を入れる（public/ 以下）。null の間は写真の代わりの背景を出す。
+import { company, fleet, illust } from '../data/site';
+import Illust from './Illust.astro';
+const lines = company.catch;
+const totalBuses = fleet.reduce((n, f) => n + f.count, 0);
+---
+<section id="top" class="relative">
+  <div class="hero relative min-h-[100svh] overflow-hidden bg-blush text-ink">
+    <!-- 写真（またはその代わりの背景）。ゆっくりズーム -->
+    <div class="hero-zoom absolute inset-0">
+      {company.heroImage ? (
+        <img src={company.heroImage} alt="" class="size-full object-cover object-right" fetchpriority="high" />
+      ) : (
+        <div class="hero-fallback size-full" aria-hidden="true">
+          <svg class="absolute inset-0 size-full max-md:hidden" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <g fill="none" stroke-linecap="round">
+              <path d="M620 960 C 760 700, 1000 640, 1120 420 S 1300 120, 1520 60" stroke="#fff" stroke-opacity="0.7" stroke-width="34" />
+              <path d="M620 960 C 760 700, 1000 640, 1120 420 S 1300 120, 1520 60" stroke="#1f3550" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="14 16" />
+              <path d="M900 -40 C 980 200, 1260 260, 1520 300" stroke="#fff" stroke-opacity="0.45" stroke-width="18" />
+            </g>
+          </svg>
+          <!-- スマホ用：縦長の画面の上半分を通る道 -->
+          <svg class="absolute inset-0 size-full md:hidden" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice">
+            <g fill="none" stroke-linecap="round">
+              <path d="M430 70 C 300 110, 330 230, 210 270 S 20 300, -40 390" stroke="#fff" stroke-opacity="0.85" stroke-width="26" />
+              <path d="M430 70 C 300 110, 330 230, 210 270 S 20 300, -40 390" stroke="#1f3550" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="10 12" />
+              <path d="M260 -20 C 300 60, 380 90, 430 100" stroke="#fff" stroke-opacity="0.5" stroke-width="12" />
+            </g>
+          </svg>
+          <span class="absolute bottom-[200px] right-6 text-[11px] tracking-widest text-ink/40 md:right-10">車両写真（準備中）</span>
+        </div>
+      )}
+    </div>
+    <!-- 文字を読みやすくする明るいベール（左から） -->
+    <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(90deg,rgba(245,247,250,0.97)_0%,rgba(245,247,250,0.9)_34%,rgba(245,247,250,0.35)_62%,rgba(245,247,250,0)_80%)] max-md:bg-[linear-gradient(180deg,rgba(245,247,250,0)_0%,rgba(245,247,250,0.35)_36%,rgba(245,247,250,0.9)_56%,rgba(245,247,250,0.97)_100%)]"></div>
+
+    <!-- キャッチコピーと、会社の事実 -->
+    <div class="relative z-10 flex min-h-[100svh] flex-col justify-end px-6 pb-[clamp(150px,21vh,210px)] pt-[120px] md:px-[8vw]">
+      <p class="hero-in text-xs tracking-[0.3em] text-ink-soft md:text-[13px]"><span class="font-[family-name:var(--font-en)]">{company.logoEn}</span></p>
+      <h1 class="mt-5 whitespace-nowrap text-[clamp(1.9rem,8.4vw,2.8rem)] font-bold leading-[1.4] tracking-[0.06em] md:text-[clamp(2.4rem,min(5vw,8.2vh),4.6rem)]">
+        {lines.map((l, i) => (
+          <span class={`hero-line block ${i === lines.length - 1 ? 'text-wine' : ''}`}><span class="inline-block">{l}</span></span>
+        ))}
+      </h1>
+      <div class="hero-in mt-8 flex flex-wrap items-center gap-4">
+        <a href="#contact" class="pill-btn">お問い合わせ・お見積り<span class="arrow" aria-hidden="true">→</span></a>
+        <a href="#service" class="text-sm text-ink-soft underline decoration-pink/60 underline-offset-[6px] hover:text-wine">事業内容を見る</a>
+      </div>
+      <dl class="hero-in mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-2 border-t border-ink/15 pt-5 text-[12.5px] text-ink-soft sm:grid-cols-[1.6fr_1fr_1fr]">
+        <div><dt class="text-[11px] font-bold tracking-wider text-ink">旅行業登録</dt><dd>{company.travel.number}（{company.travel.type}）</dd></div>
+        <div><dt class="text-[11px] font-bold tracking-wider text-ink">営業区域</dt><dd>{company.busLicense.area}</dd></div>
+        <div><dt class="text-[11px] font-bold tracking-wider text-ink">保有車両</dt><dd>大型・中型・小型　計{totalBuses}台</dd></div>
+      </dl>
+    </div>
+
+    <!-- 下端の波形と、右から入ってくる道（形はJSが画面幅に合わせて描く） -->
+    <svg data-hero-wave aria-hidden="true" class="absolute inset-x-0 bottom-0 z-10 h-[170px] w-full" preserveAspectRatio="none">
+      <path data-wave-fill fill="#f5f7fa" />
+      <path data-wave-band fill="none" stroke="#eb6e9a" stroke-opacity="0.55" stroke-linecap="round" />
+      <path data-wave-center fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 12" stroke-linecap="round" />
+    </svg>
+
+    <!-- ルートの出発点（波形の左端）。ここから下へ本線が続く -->
+    <div aria-hidden="true" class="absolute bottom-0 left-[26px] z-20 h-[30px] w-[11px] -translate-x-1/2 bg-pink/40 md:left-[72px] md:w-4">
+      <span class="absolute inset-y-0 left-1/2 w-0 -translate-x-1/2 border-l-2 border-dashed border-white"></span>
+    </div>
+    <div class="absolute bottom-[30px] left-[26px] z-20 flex items-center md:left-[72px]">
+      <span class="stop-anchor" data-anchor="start"></span>
+      <span aria-hidden="true" class="absolute left-0 top-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-wine bg-wine md:size-4"></span>
+      <span class="en-label absolute left-4 top-3 md:left-5">START</span>
+    </div>
+  </div>
+
+  <!-- ステートメント（Excel「TOP」の紹介文） -->
+  <div class="relative py-20 pl-14 pr-6 md:py-28 md:pl-36 md:pr-10">
+    <div class="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.15fr_1fr] md:items-start md:gap-14">
+      <div class="md:py-16">
+        <p class="en-label reveal-up">ABOUT OUR SERVICE</p>
+        <div class="reveal-up mt-5 space-y-4 text-[1.05rem] font-medium leading-[2.1] tracking-[0.04em] md:text-[1.35rem] md:leading-[2.2]">
+          {company.lead.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <!-- 文章を読む間、イラストは右に留まる（JRのページと同じ見せ方） -->
+      <div class="relative md:sticky md:top-28">
+        <Illust slot={illust.statement} size="lg" class="reveal-up mx-auto w-full max-w-[420px]" />
+        <button type="button" data-motion-toggle aria-pressed="false" class="absolute bottom-0 right-0 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs text-ink shadow-sm ring-1 ring-ink/10 hover:bg-blush">
+          <svg aria-hidden="true" viewBox="0 0 12 12" class="size-3"><g data-icon-pause fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></g><path data-icon-play class="hidden" fill="currentColor" d="M3 1.6v8.8L10.4 6z"/></svg>
+          <span data-motion-label>動きを止める</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

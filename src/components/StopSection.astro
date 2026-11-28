@@ -1,0 +1,27 @@
+---
+// 1つの停留所（セクション）。side でルートの線が通る側を決める（PCのみ。スマホは常に左）。
+interface Props {
+  id: string;
+  label: string;
+  title: string;
+  side?: 'left' | 'right';
+  no?: number;
+  terminal?: boolean;
+}
+const { id, label, title, side = 'left', no, terminal = false } = Astro.props;
+const padSide = side === 'left' ? 'md:pl-36 md:pr-10' : 'md:pr-36 md:pl-10';
+---
+<section id={id} data-stop={id} data-side={side} class={`stop relative py-20 md:py-28 pl-14 pr-5 ${padSide}`}>
+  <div class="mx-auto max-w-5xl">
+    <div class="mb-10 md:mb-14">
+      <p class="en-label reveal-up flex items-center gap-2">
+        <span class="stop-anchor inline-block size-0" data-anchor={id}></span>
+        {no !== undefined && !terminal && <span>STOP {String(no).padStart(2, '0')}</span>}
+        {terminal && <span>TERMINAL</span>}
+        <span aria-hidden="true">·</span>{label}
+      </p>
+      <h2 class="reveal-clip mt-2 text-[clamp(1.6rem,7vw,2rem)] font-bold leading-tight tracking-[0.06em] text-ink md:text-[3.25rem]">{title}</h2>
+    </div>
+    <slot />
+  </div>
+</section>
