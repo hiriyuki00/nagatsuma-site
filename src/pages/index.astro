@@ -4,7 +4,6 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import StopSection from '../components/StopSection.astro';
 import Illust from '../components/Illust.astro';
-import SeatMap from '../components/SeatMap.astro';
 import Footer from '../components/Footer.astro';
 import { company, stops, about, services, scenes, fleet, safetySummary, offices, contact, profile, notYet, illust, seatUi, mapUi, mapEmbedUrl, mapOpenUrl } from '../data/site';
 
@@ -145,16 +144,11 @@ const linkify = (line: string, links: Link[]): (string | Link)[] => {
                 <ul class="mt-1 flex flex-wrap gap-2">
                   {f.equipment.map((e) => <li class="rounded-full bg-blush px-3 py-1 text-xs text-ink">{e}</li>)}
                 </ul>
-                <a href={`#seats-${f.id}`} class="pill-btn mt-auto self-start !text-sm" style="margin-top:1.5rem">座席表を見る<span class="arrow" aria-hidden="true">→</span></a>
+                <a href={`/seats/${f.id}/`} class="pill-btn mt-auto self-start !text-sm" style="margin-top:1.5rem">{seatUi.open}<span class="arrow" aria-hidden="true">→</span></a>
               </div>
             </li>
           ))}
         </ul>
-        <!-- 座席表（区分ごと。カードの「座席表を見る」からここへ移動する） -->
-        <div class="mt-10 grid gap-5 md:mt-14 md:grid-cols-3 md:items-start">
-          {fleet.map((f, i) => <SeatMap fleet={f} class={`reveal-up ${['bubble-bl', 'bubble-tl', 'bubble-br'][i]}`} />)}
-        </div>
-        <p class="reveal-up mt-5 text-xs text-ink-soft">{seatUi.note}</p>
       </StopSection>
 
       <!-- 安全を知る（要約。詳しくは /safety/） -->

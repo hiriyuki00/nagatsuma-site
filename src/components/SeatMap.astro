@@ -1,5 +1,6 @@
 ---
 // 保有車両の座席表（T1）。site.ts の seatLayouts から、縦向き（前が上）の車体をSVGで描く。
+// /seats/[id]/ のページで使う（見出しと「保有車両に戻る」はページ側に置く）。
 // 同じ区分に配置が2つ以上あるときだけ、タブで切り替える。
 import { seatLayouts, seatUi, countSeats, type SeatLayout } from '../data/site';
 
@@ -42,10 +43,8 @@ const ariaLabel = (l: SeatLayout) => {
 };
 ---
 <div id={`seats-${f.id}`} class={`seat-area bg-white p-6 md:p-7 ${cls}`} data-seat-tabs={tabbed ? '' : undefined}>
-  <p class="text-lg font-bold">{seatUi.title(f.name)}</p>
-
   {tabbed && (
-    <div role="tablist" aria-label={seatUi.title(f.name)} class="mt-4 flex flex-wrap gap-2">
+    <div role="tablist" aria-label={seatUi.title(f.name)} class="mb-5 flex flex-wrap gap-2">
       {layouts.map((l, i) => (
         <button type="button" role="tab" id={`tab-${l.id}`} aria-controls={`panel-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
                 class="rounded-full border-[1.5px] border-ink px-4 py-1 text-sm text-ink transition-colors aria-selected:bg-ink aria-selected:text-white">
@@ -59,7 +58,7 @@ const ariaLabel = (l: SeatLayout) => {
     const { W, H, cells } = geometry(l);
     const c = countSeats(l);
     return (
-      <div id={`panel-${l.id}`} role={tabbed ? 'tabpanel' : undefined} aria-labelledby={tabbed ? `tab-${l.id}` : undefined} hidden={tabbed && i > 0} class="mt-5">
+      <div id={`panel-${l.id}`} role={tabbed ? 'tabpanel' : undefined} aria-labelledby={tabbed ? `tab-${l.id}` : undefined} hidden={tabbed && i > 0}>
         <p class="text-xs text-ink-soft">{seatUi.vehiclesLabel}：{l.vehicles}</p>
         <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={ariaLabel(l)} class="mx-auto mt-3 block h-auto max-w-full">
           <!-- 車体 -->
@@ -105,10 +104,6 @@ const ariaLabel = (l: SeatLayout) => {
       </div>
     );
   })}
-
-  <a href="#fleet" class="mt-5 inline-flex items-center gap-1.5 text-sm text-ink-soft underline decoration-pink/60 underline-offset-[6px] hover:text-wine">
-    <span aria-hidden="true">↑</span>{seatUi.back}
-  </a>
 </div>
 
 <script>
