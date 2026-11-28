@@ -1,23 +1,83 @@
 ---
-// プライバシーポリシー（設計書 v4 8章の項目を見出しにする。本文は制作担当が作るまで「準備中」）
+// プライバシーポリシー（設計書 v4 8章）。本文は site.ts の privacyPage（旧サイトの下書きを移したもの）。道の線と演出は入れない
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import PageSection from '../../components/PageSection.astro';
-import { company, privacyPage, safetyPage, preparing, notYet } from '../../data/site';
+import { company, offices, privacyPage as pp, notYet } from '../../data/site';
+
+const head = offices[0];
+const tables = {
+  operator: [
+    [pp.operatorLabels.name, company.name],
+    [pp.operatorLabels.address, `${head.zip} ${head.address}`],
+    [pp.operatorLabels.representative, company.representative],
+  ],
+  contact: [
+    [pp.contactLabels.tel, company.tel],
+    [pp.contactLabels.email, company.email],
+    [pp.contactLabels.hours, company.hours],
+  ],
+} as const;
+const hrefOf = (k: string, v: string) => (k === pp.contactLabels.tel ? `tel:${v}` : k === pp.contactLabels.email ? `mailto:${v}` : null);
 ---
-<Base title={`${privacyPage.title}｜${company.name}`}>
+<Base title={`${pp.title}｜${company.name}`}>
   <Header />
   <main class="px-5 pb-20 pt-32 md:px-10 md:pt-40">
     <div class="mx-auto max-w-4xl">
       <p class="en-label">PRIVACY POLICY</p>
-      <h1 class="mt-2 text-[clamp(1.6rem,7vw,2rem)] font-bold leading-tight tracking-[0.06em] md:text-[2.75rem]">{privacyPage.title}</h1>
-      <p class="mt-4 text-sm text-ink-soft">{safetyPage.updatedLabel}：{privacyPage.updated ?? notYet}</p>
-      {privacyPage.sections.map((title, i) => (
-        <PageSection id={`p${i + 1}`} en={String(i + 1).padStart(2, '0')} title={title}>
-          <div class={`bg-white p-6 text-ink-soft md:p-8 ${i % 2 ? 'bubble-br' : 'bubble-bl'}`}>{preparing}</div>
+      <h1 class="mt-2 text-[clamp(1.6rem,7vw,2rem)] font-bold leading-tight tracking-[0.06em] md:text-[2.75rem]">{pp.title}</h1>
+      {pp.pending && <p class="mt-6 rounded-2xl border border-dashed border-wine/40 bg-white px-5 py-3 text-sm text-wine">{pp.pending}</p>}
+      <p class="mt-6 leading-[2]">{pp.lead}</p>
+
+      {pp.articles.map((a, i) => (
+        <PageSection id={a.id} en={String(i + 1).padStart(2, '0')} title={a.heading}>
+          <div class={`bg-white p-6 md:p-8 ${i % 2 ? 'bubble-br' : 'bubble-bl'}`}>
+            <div class="space-y-3 text-[15px] leading-[2]">
+              {a.paragraphs.map((t) => <p>{t}</p>)}
+            </div>
+            {a.listLead && <p class="mt-3 text-[15px] leading-[2]">{a.listLead}</p>}
+            {a.list && (
+              <ul class="mt-3 space-y-2 text-[15px] leading-[1.9]">
+                {a.list.map((t) => (
+                  <li class="flex gap-3"><span aria-hidden="true" class="mt-[0.75em] size-1.5 shrink-0 rounded-full bg-pink"></span><span>{t}</span></li>
+                ))}
+              </ul>
+            )}
+            {a.table && (
+              <dl class="mt-4 divide-y divide-blush rounded-2xl bg-paper px-5 py-1">
+                {tables[a.table].map(([k, v]) => {
+                  const href = hrefOf(k, v);
+                  return (
+                    <div class="grid gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+                      <dt class="text-sm font-bold">{k}</dt>
+                      <dd class="break-all text-[15px]">{href ? <a href={href} class="underline decoration-pink/60 underline-offset-4 hover:text-wine">{v}</a> : v}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+            {a.footnote && <p class="mt-4 text-sm leading-[1.9] text-ink-soft">{a.footnote}</p>}
+            {a.link && (
+              <a href={a.link.href} target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 text-sm text-ink-soft underline decoration-pink/60 underline-offset-[6px] hover:text-wine">
+                {a.link.label}<span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+          {a.pending && <p class="mt-3 rounded-2xl border border-dashed border-wine/40 px-4 py-2 text-xs text-wine">{a.pending}</p>}
         </PageSection>
       ))}
+
+      <PageSection id="dates" title={pp.dates.heading}>
+        <dl class="bubble-bl divide-y divide-blush bg-white px-6 py-1 md:px-8">
+          {[[pp.dates.established, pp.established], [pp.dates.revised, pp.revised]].map(([k, v]) => (
+            <div class="grid gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+              <dt class="text-sm font-bold">{k}</dt>
+              <dd class={`text-[15px] ${v ? '' : 'text-ink-soft'}`}>{v ?? notYet}</dd>
+            </div>
+          ))}
+        </dl>
+      </PageSection>
     </div>
   </main>
   <Footer />
