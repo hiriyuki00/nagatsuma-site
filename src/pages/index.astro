@@ -12,6 +12,25 @@ const s = Object.fromEntries(stops.map((x, i) => [x.id, { id: x.id, label: x.lab
 const sides = ['left', 'right'] as const;
 const side = (id: string) => sides[(s[id].no - 1) % 2];
 const mailto = `mailto:${company.email}`;
+// 構造化データ（会社情報）。値は site.ts から作る
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: company.name,
+  alternateName: company.nameEn,
+  url: new URL('/', Astro.site).href,
+  telephone: company.tel,
+  email: company.email,
+  address: offices.map((o) => ({
+    '@type': 'PostalAddress',
+    name: o.name,
+    postalCode: o.postal.code,
+    addressRegion: o.postal.region,
+    addressLocality: o.postal.locality,
+    streetAddress: o.postal.street,
+    addressCountry: 'JP',
+  })),
+};
 // 文中の決まった文字をリンクにする（site.ts の offices[].links）
 type Link = { text: string; href: string };
 const linkify = (line: string, links: Link[]): (string | Link)[] => {
@@ -22,6 +41,7 @@ const linkify = (line: string, links: Link[]): (string | Link)[] => {
 };
 ---
 <Base title={`${company.name}｜茨城・千葉の貸切バスと旅行手配`}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <Header home />
   <main data-route class="relative">
     <!-- ルートの線（位置はJSで停留所に合わせて引く） -->

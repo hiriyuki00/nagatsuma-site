@@ -10,6 +10,7 @@
     "illust": "node tools/fetch-illust.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
     "@fontsource/outfit": "^5.1.0",
     "@fontsource/zen-kaku-gothic-new": "^5.1.0",
     "@tailwindcss/vite": "^4.1.0",
